@@ -492,11 +492,11 @@ when we construct a ```hs VSub```, the ```hs result``` field is lazy.
 	edge((1, 1), (0, -1), "->")
 }))
 
-================== 
-
 == After NOTE
 
-after the presentation, I tried to use glued evaluation to implement dependent pattern matching.
+-------------------------------
+
+after this presentation, I tried to use glued evaluation to implement dependent pattern matching.
 
 turns out, 
 
@@ -520,4 +520,23 @@ and we keep the sharing.
 
 I think we can call this *delayed substitution*
 
-It is faster and simpler than main branch
+It is faster and simpler than main branch and Agda
+
+E.g. for
+
+```agda
+-- psudo code
+let trans400 : Id _ a1 a2 -> Id _ a2 a3 -> ... -> Id _ a1 a400 = 
+  λ refl refl ... refl . refl;
+```
+main branch casts to 40s, while the new solution takes only 0.188s. Agda costs around half a minute.
+
+For transN case, based on measurement, roughly speaking, main branch and Agda grow cubically, while the new solution grows quadratically on N.
+
+
+For more information, please refer to my implementation:
+
+https://github.com/KonjacSource/dpm-nbe/tree/delayed-subst
+
+
+
