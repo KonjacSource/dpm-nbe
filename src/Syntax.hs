@@ -112,7 +112,7 @@ data Val
   = VNe Ne 
   | VD ~Val -- Delayed
   | VU
-  | VPi Name ~VTy {-# unpack #-} Closure
+  | VPi Name ~VTy Closure
   | VId VTy Val Val 
   | VRefl
   | VNat 
@@ -124,7 +124,7 @@ data Val
 data Ne 
   = ND ~Val
   | NVar Lvl Spine
-  | NLam [Pn] Lvl {-# unpack #-} Closure Spine
+  | NLam [Pn] Lvl Closure Spine
   -- ^ lambda case is not stable under substitution
   | NPlus Val Val
   deriving Show
@@ -138,9 +138,13 @@ mapSp f = \case
   s :> v -> mapSp f s :> f v
 
 (+++) :: Spine -> Spine -> Spine
-s1 +++ s2 = case s2 of 
-  Sp -> s1
-  s :> v -> (s1 +++ s) :> v
+s1 +++ s2 = go s1 (revSp s2 []) where 
+  revSp :: Spine -> [Val] -> [Val]
+  revSp Sp acc = acc
+  revSp (s :> v) acc = revSp s (v : acc)
+  go :: Spine -> [Val] -> Spine
+  go acc [] = acc
+  go acc (v : vs) = go (acc :> v) vs
 
 len :: Spine -> Lvl
 len = \case 
@@ -148,12 +152,12 @@ len = \case
   s :> _ -> 1 + len s
 
 sp2ls :: Spine -> [Val]
-sp2ls Sp = []
-sp2ls (s :> v) = sp2ls s ++ [v]
+sp2ls sp0 = go sp0 [] where 
+  go Sp acc = acc
+  go (s :> v) acc = go s (v : acc)
 
 ls2sp :: [Val] -> Spine
-ls2sp [] = Sp
-ls2sp (v:vs) = (Sp :> v) +++ ls2sp vs
+ls2sp = foldl (\sp v -> sp :> v) Sp
 
 extEnv :: Env -> Spine -> Env
 extEnv (Env vs) s = Env (vs +++ s)

@@ -7,6 +7,7 @@ import Elab
 import Parse
 import Prelude hiding (lookup)
 import System.Environment
+import System.IO (hSetEncoding, utf8, stdin, stdout)
 import Text.Megaparsec
 import Text.Printf
 
@@ -120,7 +121,10 @@ mainWith getOpt getRaw = do
     _ -> putStrLn helpMsg
 
 main :: IO ()
-main = mainWith getArgs parseStdin
+main = do
+  hSetEncoding stdin utf8
+  hSetEncoding stdout utf8
+  mainWith getArgs parseStdin
 
 -- | Run main with inputs as function arguments.
 main' :: String -> String -> IO ()
