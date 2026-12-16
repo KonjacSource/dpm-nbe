@@ -89,7 +89,7 @@ newtype Env = Env { getEnv :: Spine }
 emptyEnv :: Env
 emptyEnv = Env Sp
 
--- Closure Γ n = Env Γ Δ × Tm (Δ + n) ⋍ Vec n (Val Γ) -> Val Γ
+-- Closure Γ Δ n = Env Γ Δ × Tm (Δ + n) ⋍ Vec n (Val Γ) -> Val Γ
 -- For (γ : Sub Ξ Γ) (cl : Closure Γ n), we can apply γ to cl, (cl [γ] : Closure Ξ n) 
 -- where cl [γ] := (cl.env ∘ γ, cl.tm)
 -- See instance SubAction Closure
